@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Kwadratowy Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { background-color: #f0f4f8; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .box { border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .math-box { background: white; padding: 20px; border-radius: 10px; border-left: 6px solid #3273dc; margin: 15px 0; font-size: 1.2rem; }
+        .coeff-a { color: #d9534f; font-weight: bold; }
+        .coeff-b { color: #0275d8; font-weight: bold; }
+        .coeff-c { color: #5cb85c; font-weight: bold; }
+    </style>
+</head>
+<body>
+<section class="section">
+    <div class="container">
+        <div class="columns is-centered">
+            <div class="column is-8-desktop">
+                <div class="box">
+                    <h1 class="title has-text-centered">Edukacyjny Kalkulator Funkcji Kwadratowej</h1>
+
+                    {% if error %}
+                    <div class="notification is-danger is-light">
+                        <strong>Błąd:</strong> {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        <div class="columns">
+                            <div class="column">
+                                <label class="label coeff-a">Współczynnik a</label>
+                                <input class="input is-danger" type="text" name="a" value="{{ form.a }}" placeholder="np. 1">
+                            </div>
+                            <div class="column">
+                                <label class="label coeff-b">Współczynnik b</label>
+                                <input class="input is-info" type="text" name="b" value="{{ form.b }}" placeholder="np. -4">
+                            </div>
+                            <div class="column">
+                                <label class="label coeff-c">Współczynnik c</label>
+                                <input class="input is-success" type="text" name="c" value="{{ form.c }}" placeholder="np. 4">
+                            </div>
+                        </div>
+                        <button type="submit" class="button is-link is-fullwidth is-large">Rozwiąż krok po kroku</button>
+                    </form>
+                </div>
+
+                {% if result %}
+                <div class="box">
+                    <h2 class="title is-4">Analiza Twojego równania:</h2>
+
+                    <div class="notification is-info is-light">
+                        <p>Współczynnik <span class="coeff-a">a = {{ result.a }}</span>.
+                        Ramiona Twojej paraboli są skierowane do <strong>{{ result.direction }}</strong>.</p>
+                    </div>
+
+                    <h3 class="subtitle is-5">1. Obliczamy Deltę (wyróżnik):</h3>
+                    <div class="math-box">
+                        \[ \Delta = b^2 - 4ac \]
+                        \[ \Delta = {{ result.delta_formula }} \]
+                        \[ \Delta = \mathbf{ {{ result.delta }} } \]
+                    </div>
+
+                    <h3 class="subtitle is-5 mt-5">2. Wyznaczamy miejsca zerowe:</h3>
+                    {% if result.type == 'two' %}
+                        <p>Ponieważ \(\Delta > 0\), mamy dwa miejsca zerowe:</p>
+                        <div class="math-box">
+                            {% if result.is_irrational %}
+                                \[ x_1 = {{ result.x1_text }} \]
+                                \[ x_2 = {{ result.x2_text }} \]
+                            {% else %}
+                                \[ x_1 = {{ result.x1_val }} \]
+                                \[ x_2 = {{ result.x2_val }} \]
+                            {% endif %}
+                        </div>
+                    {% elif result.type == 'one' %}
+                        <p>Ponieważ \(\Delta = 0\), mamy jedno miejsce zerowe:</p>
+                        <div class="math-box">
+                            \[ x_0 = \frac{-b}{2a} = \mathbf{ {{ result.x0_val }} } \]
+                        </div>
+                    {% else %}
+                        <div class="notification is-warning is-light">
+                            Ponieważ \(\Delta < 0\), równanie <strong>nie ma pierwiastków rzeczywistych</strong>.
+                            Wykres funkcji kwadratowej nie przecina osi OX.
+                        </div>
+                    {% endif %}
+
+                    <div class="has-text-centered mt-5">
+                        <a href="/" class="button is-text">Wyczyść dane i zacznij od nowa</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
